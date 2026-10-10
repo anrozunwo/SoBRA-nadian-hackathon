@@ -3,11 +3,16 @@ import { Outlet } from "react-router-dom";
 import SideRail from "@/components/shell/SideRail";
 import MobileTopBar from "@/components/shell/MobileTopBar";
 import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
-import WelcomeOverlay from "@/components/welcome/WelcomeOverlay";
+import LockScreen from "@/components/LockScreen";
+import { useLock } from "@/lib/lock";
+import { useAuth } from "@/lib/AuthContext";
+import { isOnboardingPending } from "@/lib/onboarding";
 
 const STORAGE_KEY = "sobra.rail";
 
-/** Application chrome: collapsible left rail on desktop, sheet nav on mobile. */
+/** Application chrome: collapsible left rail on desktop, sheet nav on mobile.
+ *  The whole site is master-lock gated; onboarding is the only thing visible
+ *  to a locked first-time visitor, and the passcode is collected at its end. */
 export default function AppShell() {
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -16,6 +21,9 @@ export default function AppShell() {
       return false;
     }
   });
+  const { unlocked } = useLock();
+  const { user } = useAuth();
+  const onboardingPending = isOnboardingPending(user);
 
   useEffect(() => {
     try {
@@ -24,6 +32,10 @@ export default function AppShell() {
       // storage is a convenience here, never a requirement
     }
   }, [collapsed]);
+
+  if (!unlocked) {
+    return onboardingPending ? <OnboardingFlow /> : <LockScreen />;
+  }
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -34,8 +46,6 @@ export default function AppShell() {
           <Outlet />
         </main>
       </div>
-
-      <WelcomeOverlay />
       <OnboardingFlow />
     </div>
   );

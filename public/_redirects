@@ -1,5 +1,0 @@
-# Proxy API requests to Base44 hosted backend
-/api/*  https://base44.app/api/:splat  200
-
-# Single Page App routing
-/*  /index.html  200

@@ -2,9 +2,10 @@ const db = globalThis.__B44_DB__ || { auth:{ isAuthenticated: async()=>false, me
 
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, Play, User } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Play } from "lucide-react";
 
-import { areaTitle, depthMeta, metricLabels, researchTypeLabels, openAccessLabel,
+import {
+  areaTitle, depthMeta, metricLabels, researchTypeLabels, openAccessLabel,
   subtopicLabel, temperatureLabel, EXAMPLE_QUESTIONS, defaultConfigFor, exampleMeta,
 } from "@/lib/researchConfig";
 import { readDraft, writeDraft } from "@/lib/researchDraft";
@@ -25,39 +26,16 @@ export default function Review() {
   const [draft, setDraft] = useState(() => readDraft());
   const [rejection, setRejection] = useState("");
   const [starting, setStarting] = useState(false);
-  const [me, setMe] = useState(null);
-  const [name, setName] = useState("");
 
   useEffect(() => {
     if (!draft) navigate("/configure", { replace: true });
   }, [draft, navigate]);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const user = await db.auth.me();
-        if (cancelled) return;
-        setMe(user);
-        setName(user.full_name || "");
-      } catch (error) {
-        if (!cancelled) setMe(null);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   if (!draft) return null;
 
   const depth = depthMeta(draft.depth, t);
   const metrics = metricLabels(draft.metrics, c);
   const examples = EXAMPLE_QUESTIONS.map((item) => exampleMeta(item, c));
-
-  const needsName = !!me && !(me.full_name || "").trim();
-  const ownerName = name.trim();
-  const nameMissing = needsName && ownerName.length < 2;
 
   const applyExample = (example) => {
     const base = defaultConfigFor(example.research_area);
@@ -68,14 +46,11 @@ export default function Review() {
   };
 
   const startResearch = async () => {
-    if (nameMissing) return;
     setStarting(true);
     setRejection("");
     try {
-      if (needsName) await db.auth.updateMe({ full_name: ownerName });
       const response = await db.functions.invoke("researchEngine", {
         action: "start",
-        owner_name: ownerName || (me && me.full_name) || "",
         config: {
           research_area: draft.research_area,
           subtopic: draft.subtopic,
@@ -92,18 +67,6 @@ export default function Review() {
       const payload = response.data || {};
       if (payload.accepted && payload.project_id) {
         navigate(`/research/${payload.project_id}`);
-        return;
-      }
-      if (payload.rate_limited) {
-        setRejection(
-          payload.retry_at
-            ? t("review.rateLimited", { time: new Date(payload.retry_at).toLocaleString() })
-            : payload.message || ""
-        );
-        return;
-      }
-      if (payload.sign_in_required) {
-        window.location.href = "/login";
         return;
       }
       setRejection(payload.message || t("review.couldNotAccept"));
@@ -132,7 +95,6 @@ export default function Review() {
           <PlanRow label={t("review.access")} value={openAccessLabel(draft.open_access, c)} />
           <PlanRow label={t("review.depth")} value={`${depth.title} — ${depth.tagline}`} />
           <PlanRow label={t("review.scope")} value={depth.papers} />
-          {ownerName && <PlanRow label={t("review.owner")} value={ownerName} />}
         </div>
 
         <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">{t("review.note")}</p>
@@ -159,26 +121,6 @@ export default function Review() {
           </div>
         )}
 
-        {needsName && (
-          <section className="mt-6 rounded-2xl border border-primary/30 bg-primary/[0.04] p-5">
-            <p className="flex items-center gap-2 text-[13px] font-medium text-foreground">
-              <User className="h-4 w-4 text-primary" />
-              {t("review.name.title")}
-              <span className="text-destructive">*</span>
-            </p>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">{t("review.name.hint")}</p>
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t("review.name.placeholder")}
-              className="mt-3 w-full max-w-sm rounded-xl border border-input bg-background px-4 py-2.5 text-[13.5px] outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary/50 focus:ring-2 focus:ring-ring/20"
-            />
-            {!ownerName && (
-              <p className="mt-2 text-[12px] leading-relaxed text-destructive">{t("review.name.required")}</p>
-            )}
-          </section>
-        )}
-
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
             type="button"
@@ -191,7 +133,7 @@ export default function Review() {
           <button
             type="button"
             onClick={startResearch}
-            disabled={starting || nameMissing}
+            disabled={starting}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             <Play className="h-4 w-4" />

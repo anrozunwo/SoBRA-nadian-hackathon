@@ -4,7 +4,6 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import BrandBlock from "@/components/shell/BrandBlock";
 import RailNav from "@/components/shell/RailNav";
 import RailControls from "@/components/shell/RailControls";
-import UserMenu from "@/components/shell/UserMenu";
 import { useI18n } from "@/lib/i18n";
 
 /** Small screens: the rail becomes a slide-in sheet behind this bar. */
@@ -40,7 +39,6 @@ export default function MobileTopBar() {
             <div className="mb-3">
               <RailControls onNavigate={close} />
             </div>
-            <UserMenu onNavigate={close} />
           </div>
         </SheetContent>
       </Sheet>

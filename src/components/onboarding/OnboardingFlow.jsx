@@ -1,9 +1,6 @@
-const db = globalThis.__B44_DB__ || { auth:{ isAuthenticated: async()=>false, me: async()=>null }, entities:new Proxy({}, { get:()=>({ filter:async()=>[], get:async()=>null, create:async()=>({}), update:async()=>({}), delete:async()=>({}) }) }), integrations:{ Core:{ UploadFile:async()=>({ file_url:'' }) } } };
-
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
-
+import { ArrowLeft, ArrowRight, KeyRound, Loader2, X } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import StepConfigure from "@/components/onboarding/StepConfigure";
 import StepEvidence from "@/components/onboarding/StepEvidence";
@@ -11,6 +8,7 @@ import StepPipeline from "@/components/onboarding/StepPipeline";
 import StepReport from "@/components/onboarding/StepReport";
 import StepWelcome from "@/components/onboarding/StepWelcome";
 import { useAuth } from "@/lib/AuthContext";
+import { useLock } from "@/lib/lock";
 import { EXAMPLE_QUESTIONS, defaultConfigFor } from "@/lib/researchConfig";
 import { writeDraft } from "@/lib/researchDraft";
 import { isOnboardingPending, markOnboardingSeen, onOnboardingOpen } from "@/lib/onboarding";
@@ -18,18 +16,21 @@ import { useI18n } from "@/lib/i18n";
 
 const STEPS = ["welcome", "pipeline", "evidence", "configure", "report"];
 
-/** First-run tour. Appears once per account, replayable from Settings or the guide. */
+/** First-run tour, unguarded by the lock; the passcode is collected at the end. */
 export default function OnboardingFlow() {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const { user, checkUserAuth } = useAuth();
+  const { user } = useAuth();
+  const { unlock, verifying } = useLock();
   const [visible, setVisible] = useState(false);
   const [index, setIndex] = useState(0);
   const [areaId, setAreaId] = useState("anode_materials");
   const [exampleId, setExampleId] = useState("");
+  const [passcode, setPasscode] = useState("");
+  const [passcodeErr, setPasscodeErr] = useState("");
 
   useEffect(() => {
-    if (user && isOnboardingPending(user)) setVisible(true);
+    if (isOnboardingPending(user)) setVisible(true);
   }, [user]);
 
   useEffect(() => onOnboardingOpen(() => {
@@ -50,24 +51,19 @@ export default function OnboardingFlow() {
     };
   }, [visible]);
 
-  const close = async (destination) => {
+  const close = (destination) => {
     setVisible(false);
     markOnboardingSeen();
-    if (user) {
-      try {
-        await db.auth.updateMe({
-          onboarding_completed: true,
-          onboarding_completed_at: new Date().toISOString(),
-        });
-        await checkUserAuth();
-      } catch (error) {
-        // the local flag already keeps the tour from reappearing
-      }
-    }
     if (destination) navigate(destination);
   };
 
-  const startFirstResearch = () => {
+  const finishWithPasscode = async () => {
+    setPasscodeErr("");
+    const ok = await unlock(passcode.trim());
+    if (!ok) {
+      setPasscodeErr(t("onboarding.passcodeWrong"));
+      return;
+    }
     const example = EXAMPLE_QUESTIONS.find((item) => item.id === exampleId);
     const base = defaultConfigFor(areaId);
     writeDraft(
@@ -132,6 +128,39 @@ export default function OnboardingFlow() {
             )}
             {step === "report" && <StepReport />}
           </div>
+
+          {isLast && (
+            <div className="mt-6 rounded-2xl border border-primary/30 bg-primary/[0.04] p-5">
+              <p className="flex items-center gap-2 text-[13.5px] font-medium text-foreground">
+                <KeyRound className="h-4 w-4 text-primary" />
+                {t("onboarding.sayTheWord")}
+              </p>
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">{t("onboarding.passcodeHint")}</p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="password"
+                  value={passcode}
+                  onChange={(event) => setPasscode(event.target.value)}
+                  placeholder={t("lock.placeholder")}
+                  autoComplete="off"
+                  className="w-full max-w-sm rounded-xl border border-input bg-background px-4 py-2.5 text-[14px] outline-none transition-colors focus:border-primary/50 focus:ring-2 focus:ring-ring/20"
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") finishWithPasscode();
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={finishWithPasscode}
+                  disabled={verifying || !passcode.trim()}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                >
+                  {verifying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
+                  {t("onboarding.enter")}
+                </button>
+              </div>
+              {passcodeErr && <p className="mt-2 text-[12px] text-destructive">{passcodeErr}</p>}
+            </div>
+          )}
         </div>
       </div>
 
@@ -152,7 +181,10 @@ export default function OnboardingFlow() {
             {index > 0 && (
               <button
                 type="button"
-                onClick={() => setIndex((current) => current - 1)}
+                onClick={() => {
+                  setPasscodeErr("");
+                  setIndex((current) => current - 1);
+                }}
                 className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-[13px] font-medium transition-colors hover:border-primary/30"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -160,32 +192,18 @@ export default function OnboardingFlow() {
               </button>
             )}
             {!isLast && (
-              <button
-                type="button"
-                onClick={() => close()}
-                className="px-2 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
-              >
+              <button type="button" onClick={() => close()} className="px-2 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground">
                 {t("onboarding.skip")}
               </button>
             )}
             {isLast ? (
-              <>
-                <Link
-                  to="/guide"
-                  onClick={() => close()}
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-[13px] font-medium transition-colors hover:border-primary/30"
-                >
-                  {t("onboarding.guide")}
-                </Link>
-                <button
-                  type="button"
-                  onClick={startFirstResearch}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
-                >
-                  {t("onboarding.finish")}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </>
+              <Link
+                to="/guide"
+                onClick={() => close()}
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-[13px] font-medium transition-colors hover:border-primary/30"
+              >
+                {t("onboarding.guide")}
+              </Link>
             ) : (
               <button
                 type="button"

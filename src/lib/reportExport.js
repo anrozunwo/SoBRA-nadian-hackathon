@@ -16,10 +16,7 @@ function fmtDate(iso) {
 }
 
 export function publicReportUrl(id) {
-  const origin = typeof window !== "undefined" && window.location?.origin
-    ? window.location.origin
-    : "https://sosobra.netlify.app";
-  return `${origin}/report/${id}`;
+  return `https://sobra.netlify.app/r/${id}`;
 }
 
 export function shareTwitter(url, text) {
@@ -111,7 +108,7 @@ export function buildReportMarkdown(data, ctx) {
 
   out.push(`# ${config.question || project.title}`);
   out.push("");
-  out.push(`*${publicReportUrl(project.id)}*`);
+  out.push(`*${publicReportUrl(project.short_id)}*`);
   out.push("");
   for (const line of reportMeta(data, ctx)) out.push(`- ${line}`);
   out.push("");
@@ -176,7 +173,7 @@ export function buildReportMarkdown(data, ctx) {
   }
   out.push("");
   out.push("---");
-  out.push(`*${publicReportUrl(project.id)}*`);
+  out.push(`*${publicReportUrl(project.short_id)}*`);
 
   return out.join("\n");
 }
@@ -201,7 +198,7 @@ export function buildReportHtml(data, ctx) {
   const contradictions = contradictionsOf(insights);
   const gaps = gapsOf(insights);
   const opportunities = opportunitiesOf(insights);
-  const url = publicReportUrl(project.id);
+  const url = publicReportUrl(project.short_id);
 
   const meta = reportMeta(data, ctx).map((line) => `<li>${htmlEscape(line)}</li>`).join("");
   const tableHeader = `<tr><th>${t("table.col.material")}</th><th>${t("table.col.synthesisTemperature")}</th><th>${t("table.col.electrolyte")}</th><th>${t("table.col.testTemperature")}</th><th>${t("table.col.capacity")}</th><th>${t("table.col.ice")}</th><th>${t("table.col.retention")}</th><th>${t("table.col.cycles")}</th><th>${t("table.col.source")}</th></tr>`;
@@ -268,37 +265,38 @@ export function buildReportHtmlPage(data, ctx) {
   const contradictions = contradictionsOf(insights);
   const gaps = gapsOf(insights);
   const opportunities = opportunitiesOf(insights);
-  const url = publicReportUrl(project.id);
+  const url = publicReportUrl(project.short_id);
   const esc = htmlEscape;
   const meta = reportMeta(data, ctx).map((line) => `<li>${esc(line)}</li>`).join("");
 
   const listItems = (items) =>
     items.length
       ? `<ul class="items">${items
-        .map(
-          (i) =>
-            `<li><span class="tag">${esc(i.label || "")}</span><strong>${esc(i.title || "")}</strong> — ${esc(i.statement || "")}${i.confidence ? ` <em class="conf">${esc(t("label.confidence", { value: i.confidence }))}</em>` : ""
-            }</li>`
-        )
-        .join("")}</ul>`
+          .map(
+            (i) =>
+              `<li><span class="tag">${esc(i.label || "")}</span><strong>${esc(i.title || "")}</strong> — ${esc(i.statement || "")}${
+                i.confidence ? ` <em class="conf">${esc(t("label.confidence", { value: i.confidence }))}</em>` : ""
+              }</li>`
+          )
+          .join("")}</ul>`
       : `<p class="empty">${esc(t("summary.empty"))}</p>`;
 
   const table = experiments.length
     ? `<div class="table-wrap"><table><thead><tr><th>${t("table.col.material")}</th><th>${t("table.col.synthesisTemperature")}</th><th>${t("table.col.electrolyte")}</th><th>${t("table.col.testTemperature")}</th><th>${t("table.col.capacity")}</th><th>${t("table.col.ice")}</th><th>${t("table.col.retention")}</th><th>${t("table.col.cycles")}</th><th>${t("table.col.source")}</th></tr></thead><tbody>${experiments
-      .map(
-        (e) =>
-          `<tr><td>${esc(e.material)}</td><td>${esc(e.synthesis_temperature)}</td><td>${esc(e.electrolyte)}</td><td>${esc(e.temperature)}</td><td>${esc(e.specific_capacity)}</td><td>${esc(e.initial_coulombic_efficiency)}</td><td>${esc(e.cycle_retention)}</td><td>${esc(e.cycle_count)}</td><td>${esc(e.paper_title)}</td></tr>`
-      )
-      .join("")}</tbody></table></div>`
+          .map(
+            (e) =>
+              `<tr><td>${esc(e.material)}</td><td>${esc(e.synthesis_temperature)}</td><td>${esc(e.electrolyte)}</td><td>${esc(e.temperature)}</td><td>${esc(e.specific_capacity)}</td><td>${esc(e.initial_coulombic_efficiency)}</td><td>${esc(e.cycle_retention)}</td><td>${esc(e.cycle_count)}</td><td>${esc(e.paper_title)}</td></tr>`
+          )
+          .join("")}</tbody></table></div>`
     : `<p class="empty">${esc(t("table.empty"))}</p>`;
 
   const evidenceItems = evidence.length
     ? `<ul class="items">${evidence
-      .map(
-        (ev) =>
-          `<li><strong>${esc(ev.paper_title || "")}</strong> <span class="muted">(${ev.year || ""})${ev.doi ? ` · doi:${esc(ev.doi)}` : ""}</span> — ${esc(ev.evidence_text || "")}</li>`
-      )
-      .join("")}</ul>`
+          .map(
+            (ev) =>
+              `<li><strong>${esc(ev.paper_title || "")}</strong> <span class="muted">(${ev.year || ""})${ev.doi ? ` · doi:${esc(ev.doi)}` : ""}</span> — ${esc(ev.evidence_text || "")}</li>`
+          )
+          .join("")}</ul>`
     : `<p class="empty">${esc(t("evidence.summary", { claims: 0, sources: 0 }))}</p>`;
 
   const card = (title, desc, body) =>
@@ -306,45 +304,57 @@ export function buildReportHtmlPage(data, ctx) {
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(config.question || project.title)}</title>
 <style>
-:root{--teal:#0f4c47;--teal-soft:#eaf4f3;--ink:#15262b;--muted:#5a6b70;--bg:#f7faf9;--card:#fff;--border:#d7e6e3}
+:root{--teal:#0f4c47;--teal-soft:#eaf4f3;--ink:#15262b;--muted:#5a6b70;--bg:#f5f9f8;--card:#fff;--border:#d7e6e3}
 *{box-sizing:border-box}body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
-.wrap{max-width:880px;margin:0 auto;padding:32px 20px 64px}
-header.hero{border-radius:24px;background:linear-gradient(135deg,#0f4c47,#125e5e);color:#fff;padding:36px}
-header.hero h1{font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;margin:0 0 10px}
-header.hero a{color:#bfe9e4;font-size:13px}
-header.hero ul.meta{list-style:none;padding:0;margin:14px 0 0;font-size:13px;color:#d6efeb;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
-header.hero ul.meta li{margin:0}
-.card{border:1px solid var(--border);border-radius:20px;background:var(--card);padding:22px 24px;margin-top:18px}
-.card h2{font-family:Georgia,serif;font-size:18px;margin:0 0 6px;color:var(--teal)}
-.card .desc{font-size:12px;color:var(--muted);margin:0 0 12px}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+header.hero{border-radius:22px;background:linear-gradient(135deg,#0f4c47,#125e5e);color:#fff;padding:30px 32px}
+header.hero h1{font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.25;margin:0 0 8px}
+header.hero a{color:#bfe9e4;font-size:12.5px}
+.cols{display:grid;grid-template-columns:1fr 320px;gap:24px;margin-top:22px;align-items:start}
+.main{min-width:0}
+.side{position:sticky;top:20px;display:flex;flex-direction:column;gap:16px}
+.card{border:1px solid var(--border);border-radius:18px;background:var(--card);padding:20px 22px}
+.card h2{font-family:Georgia,serif;font-size:17px;margin:0 0 4px;color:var(--teal)}
+.card .desc{font-size:11.5px;color:var(--muted);margin:0 0 12px}
+.main .card{margin-top:16px}.main .card:first-child{margin-top:0}
 ul.items{list-style:none;padding:0;margin:0}
-ul.items li{padding:10px 0;border-top:1px solid var(--border);font-size:13.5px}
+ul.items li{padding:9px 0;border-top:1px solid var(--border);font-size:13px}
 ul.items li:first-child{border-top:0}
-.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--teal);background:var(--teal-soft);border-radius:6px;padding:1px 7px;margin-right:6px}
-.conf,.muted{color:var(--muted);font-style:normal;font-size:12px}
-.empty{color:var(--muted);font-style:italic;font-size:13px}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--teal);background:var(--teal-soft);border-radius:6px;padding:1px 7px;margin-right:6px}
+.conf,.muted{color:var(--muted);font-style:normal;font-size:11.5px}
+.empty{color:var(--muted);font-style:italic;font-size:12.5px}
+.meta-list{list-style:none;padding:0;margin:0;font-size:12px;color:var(--muted)}
+.meta-list li{padding:5px 0;border-top:1px solid var(--border)}.meta-list li:first-child{border-top:0}
 .table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:11.5px}
-th,td{border:1px solid var(--border);padding:6px 8px;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th,td{border:1px solid var(--border);padding:6px 7px;text-align:left}
 th{background:var(--teal-soft);color:var(--teal);font-weight:600}
-footer.foot{margin-top:26px;text-align:center;font-size:12px;color:var(--muted)}
+.share{font-size:12px;color:var(--teal)}
+footer.foot{margin-top:24px;text-align:center;font-size:11.5px;color:var(--muted)}
 footer.foot a{color:var(--teal)}
-@media(max-width:640px){header.hero ul.meta{grid-template-columns:1fr}}
+@media(max-width:820px){.cols{grid-template-columns:1fr}.side{position:static}}
 </style></head><body>
 <div class="wrap">
 <header class="hero">
   <h1>${esc(config.question || project.title)}</h1>
   <a href="${esc(url)}">${esc(url)}</a>
-  <ul class="meta">${meta}</ul>
 </header>
-${card(t("sec.summary.title"), t("sec.summary.desc"), listItems(findings))}
-${card(t("sec.literature.title"), t("sec.literature.desc"), `<ul class="items"><li><strong>${t("lit.papers")}</strong>: ${papers.length}</li><li><strong>${t("lit.records")}</strong>: ${experiments.length}</li></ul>`)}
-${card(t("sec.comparison.title"), t("sec.comparison.desc"), table)}
-${card(t("sec.trends.title"), t("sec.trends.desc"), listItems(trends))}
-${contradictions.length ? card(t("sec.contradictions.title"), t("sec.contradictions.desc"), listItems(contradictions)) : ""}
-${card(t("sec.gaps.title"), t("sec.gaps.desc"), listItems(gaps))}
-${card(t("sec.opportunities.title"), t("sec.opportunities.desc"), `<p class="empty">${esc(t("opportunities.note"))}</p>${listItems(opportunities)}`)}
-${card(t("sec.evidence.title"), t("sec.evidence.desc"), evidenceItems)}
+<div class="cols">
+  <div class="main">
+    ${card(t("sec.summary.title"), t("sec.summary.desc"), listItems(findings))}
+    ${card(t("sec.literature.title"), t("sec.literature.desc"), `<ul class="items"><li><strong>${t("lit.papers")}</strong>: ${papers.length}</li><li><strong>${t("lit.records")}</strong>: ${experiments.length}</li></ul>`)}
+    ${card(t("sec.comparison.title"), t("sec.comparison.desc"), table)}
+    ${card(t("sec.trends.title"), t("sec.trends.desc"), listItems(trends))}
+    ${contradictions.length ? card(t("sec.contradictions.title"), t("sec.contradictions.desc"), listItems(contradictions)) : ""}
+    ${card(t("sec.gaps.title"), t("sec.gaps.desc"), listItems(gaps))}
+    ${card(t("sec.opportunities.title"), t("sec.opportunities.desc"), `<p class="empty">${esc(t("opportunities.note"))}</p>${listItems(opportunities)}`)}
+  </div>
+  <aside class="side">
+    <section class="card"><h2>${esc(t("results.reportTitle"))}</h2><ul class="meta-list">${meta}</ul></section>
+    <section class="card"><h2>${esc(t("sec.evidence.title"))}</h2><p class="desc">${esc(t("sec.evidence.desc"))}</p>${evidenceItems}</section>
+    <p class="share"><a href="${esc(url)}">${esc(url)}</a></p>
+  </aside>
+</div>
 <footer class="foot">${esc(t("results.reportTitle"))} · <a href="${esc(url)}">${esc(url)}</a></footer>
 </div></body></html>`;
 }

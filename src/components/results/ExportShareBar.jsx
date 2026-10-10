@@ -11,7 +11,7 @@ export default function ExportShareBar({ project, data }) {
   const { t, c } = useI18n();
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState("");
-  const url = publicReportUrl(project.id);
+  const url = publicReportUrl(project.short_id);
   const ctx = { t, c };
   const shareText = `${t("results.reportTitle")}: ${project.title || ""}`;
 

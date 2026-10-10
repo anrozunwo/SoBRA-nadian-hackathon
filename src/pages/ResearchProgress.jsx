@@ -51,7 +51,7 @@ export default function ResearchProgress() {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-     
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, navigate]);
 
   const config = project && project.config;

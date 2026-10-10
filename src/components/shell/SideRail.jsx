@@ -3,7 +3,6 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import BrandBlock from "@/components/shell/BrandBlock";
 import RailNav from "@/components/shell/RailNav";
 import RailControls from "@/components/shell/RailControls";
-import UserMenu from "@/components/shell/UserMenu";
 import { useI18n } from "@/lib/i18n";
 
 export default function SideRail({ collapsed, onToggle }) {
@@ -53,7 +52,6 @@ export default function SideRail({ collapsed, onToggle }) {
         <div className={`mb-2 flex ${collapsed ? "justify-center" : "justify-start"}`}>
           <RailControls collapsed={collapsed} />
         </div>
-        <UserMenu collapsed={collapsed} />
       </div>
     </aside>
   );

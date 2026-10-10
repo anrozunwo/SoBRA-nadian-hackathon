@@ -51,7 +51,7 @@ export default function Results() {
     return () => {
       cancelled = true;
     };
-     
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const evidenceByInsight = useMemo(() => {
@@ -298,7 +298,7 @@ export default function Results() {
         {activeTab === "evidence" && (
           <section className="rounded-3xl border border-primary/30 bg-primary/5 p-6 text-center">
             <Link
-              to={`/report/${id}`}
+              to={`/r/${project.short_id}`}
               className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-[14px] font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
             >
               {t("results.seeReport")}

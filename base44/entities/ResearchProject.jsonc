@@ -5,6 +5,10 @@
     "title": {
       "type": "string"
     },
+    "short_id": {
+      "type": "string",
+      "description": "Short public share id used by the /r/{shortId} report URL"
+    },
     "status": {
       "type": "string",
       "enum": [
@@ -34,17 +38,6 @@
     },
     "depth": {
       "type": "string"
-    },
-    "owner_id": {
-      "type": "string",
-      "description": "App user who started this run; used to apply the per-member run limit and to keep editing with its author"
-    },
-    "owner_email": {
-      "type": "string"
-    },
-    "owner_name": {
-      "type": "string",
-      "description": "Display name of the author, shown on the research log"
     },
     "queries": {
       "type": "array",
@@ -131,28 +124,14 @@
       }
     },
     "update": {
-      "$or": [
-        {
-          "data.owner_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
-      "$or": [
-        {
-          "data.owner_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     }
   }
 }

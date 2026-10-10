@@ -30,7 +30,7 @@ export default function Projects() {
         setError(t("projects.error"));
       }
     })();
-     
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
