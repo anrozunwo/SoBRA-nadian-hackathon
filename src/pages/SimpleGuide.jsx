@@ -9,8 +9,8 @@ import {
 import { Image } from "@/components/ui/image";
 import { useI18n } from "@/lib/i18n";
 
-const HERO_IMG = "https://media.db.com/images/public/6ac6b644649b511b7dbb4b72/34fc182ff_generated_image.png";
-const HOW_IMG = "https://media.db.com/images/public/6ac6b644649b511b7dbb4b72/dc47fdc06_generated_image.png";
+const HERO_IMG = "/images/34fc182ff_generated_image.avif";
+const HOW_IMG = "/images/dc47fdc06_generated_image.avif";
 
 /** A tiny scatter chart: each dot is one paper; the dashed line is the trend. */
 function TinyChart({ t }) {
