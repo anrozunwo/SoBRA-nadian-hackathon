@@ -181,6 +181,23 @@ export const appParams = {
 
 ---
 
+### 7. Resolve Static Assets & Images in `public/images`
+
+Exported code from Base44 references images via remote Wix CDN URLs like:
+`https://media.db.com/images/public/<appId>/<hash>_generated_image.png`
+These URLs are unreachable in local development. The assets are stored locally under `public/images/` as `.avif` files.
+
+1. **Update `src/lib/areaImages.js`**:
+   Change `BASE` to `/images` and point references to `/images/<hash>_generated_image.avif`.
+
+2. **Update `src/pages/SimpleGuide.jsx`**:
+   Change `HERO_IMG` and `HOW_IMG` to `/images/<hash>_generated_image.avif`.
+
+3. **Compatibility**:
+   Symlinks for `.png` are generated in `public/images/` pointing to the corresponding `.avif` files so that both formats resolve properly.
+
+---
+
 ## Verification & Running
 
 ### 1. Start the Development Server
@@ -216,4 +233,5 @@ When an AI agent clones a fresh Base44 repository to run frontend locally:
 - [ ] Check `src/api/base44Client.js`: Ensure `createClient({ appId })` is used and sets `globalThis.__B44_DB__`
 - [ ] Check `src/main.jsx`: Ensure `import '@/api/base44Client'` is placed before `App` import
 - [ ] Check `src/lib/app-params.js`: Ensure `getAccessToken()` call is replaced with safe `getStoredToken()` helper
+- [ ] Resolve images: Map remote `media.db.com` references to local `/images/` path in `public/images`
 - [ ] Run `pnpm run lint` and `pnpm run build` to confirm clean compilation
