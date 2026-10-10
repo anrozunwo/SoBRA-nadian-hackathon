@@ -143,7 +143,14 @@ const DICT = {
     "configure.question.title": "Research question",
     "configure.question.hint": "What exactly should the investigation answer? This drives query generation and the analysis.",
     "configure.question.placeholder": "What factors most strongly affect the initial Coulombic efficiency of hard-carbon anodes?",
-    "configure.question.examples": "Example questions",
+    "configure.question.examples": "Curated questions",
+    "configure.question.curatedTitle": "Curated questions for {area}",
+    "configure.question.curatedHint": "Click any curated question to auto-fill, or type your own question in the input box above.",
+    "configure.question.curatedBadge": "Curated",
+    "configure.question.customBadge": "Custom input",
+    "configure.question.clear": "Clear",
+    "configure.question.selected": "Selected",
+    "configure.question.useThis": "Use question",
     "configure.question.error": "Please enter a research question — at least a sentence about the sodium-ion topic you want investigated.",
     "configure.subtopic.title": "Material / subtopic",
     "configure.subtopic.hint": "Optional. Narrows the corpus to one material family.",
@@ -738,7 +745,14 @@ const DICT = {
     "configure.question.title": "研究问题",
     "configure.question.hint": "研究究竟要回答什么？它决定检索词生成与分析重点。",
     "configure.question.placeholder": "哪些因素对硬碳负极的首次库仑效率影响最大？",
-    "configure.question.examples": "示例问题",
+    "configure.question.examples": "精选研究问题",
+    "configure.question.curatedTitle": "{area} · 精选研究问题",
+    "configure.question.curatedHint": "点击任意精选问题自动填入，也可在上方输入框自行输入或修改。",
+    "configure.question.curatedBadge": "精选推荐",
+    "configure.question.customBadge": "自定义输入",
+    "configure.question.clear": "清空",
+    "configure.question.selected": "已选用",
+    "configure.question.useThis": "选用此问题",
     "configure.question.error": "请输入研究问题——至少一句话，说明你想研究的钠离子电池课题。",
     "configure.subtopic.title": "材料 / 子方向",
     "configure.subtopic.hint": "可选。将文献范围收窄到某一类材料。",
@@ -1295,12 +1309,45 @@ export const CONTENT = {
       custom: "Custom",
     },
     examples: {
+      // Cathode materials
+      cathodes: { label: "Promising cathodes", question: "Which cathode materials show the most promising electrochemical performance?" },
+      cathode_phase_transitions: { label: "Layered oxide phase transitions", question: "What doping and coating strategies best mitigate irreversible phase transitions in P2/O3 layered oxide cathodes?" },
+      polyanionic_stability: { label: "Polyanionic frameworks", question: "How do vanadium- and iron-based polyanionic frameworks compare in thermal stability and high-rate capability?" },
+
+      // Anode materials
       ice: { label: "Initial Coulombic efficiency", question: "What factors most strongly affect initial Coulombic efficiency of hard-carbon anodes?" },
       hard_carbon_synthesis: { label: "Hard-carbon synthesis", question: "Which hard-carbon synthesis conditions produce the best sodium-ion battery performance?" },
-      degradation: { label: "Degradation mechanisms", question: "What are the major degradation mechanisms of sodium-ion batteries?" },
+      alloy_anodes_expansion: { label: "Alloy anode volume expansion", question: "What nanoscale structural designs effectively accommodate the volume expansion of tin- and antimony-based sodium anodes?" },
+
+      // Electrolytes & SEI
       electrolytes_cycle_life: { label: "Electrolytes and cycle life", question: "How do different sodium-ion electrolyte systems affect cycle life?" },
-      cathodes: { label: "Promising cathodes", question: "Which cathode materials show the most promising performance?" },
+      ether_vs_carbonate: { label: "Ether vs carbonate solvation", question: "How does ether-based versus carbonate-based solvent coordination determine SEI chemistry and passivating robustness?" },
+      solid_electrolyte_interface: { label: "Solid-state electrolyte interface", question: "What interfacial modifications suppress dendrite growth and reduce impedance in solid-state sodium batteries?" },
+
+      // Electrochemical performance
+      full_cell_vs_lfp: { label: "Sodium full cell vs LFP", question: "How do sodium-ion full cells compare with lithium iron phosphate (LFP) cells in volumetric energy density and cycling life?" },
+      rate_kinetics_comparison: { label: "High-rate discharge kinetics", question: "Which cathode-anode pairings exhibit the highest capacity retention under high-rate discharge above 5C?" },
+      mass_loading_impact: { label: "Electrode mass loading", question: "What is the impact of commercial areal mass loading (>3 mAh/cm²) on sodium transport resistance and cell degradation?" },
+
+      // Low temperature
       low_temperature_gaps: { label: "Low-temperature gaps", question: "What research gaps exist in sodium-ion battery low-temperature performance?" },
+      subzero_solvation_kinetics: { label: "Subzero electrolyte solvation", question: "What low-melting-point solvent blends and weakly-solvating electrolytes maintain ionic conductivity below -20 °C?" },
+      subzero_anode_kinetics: { label: "Subzero hard-carbon kinetics", question: "How does the plateau-region versus slope-region sodium storage in hard carbon behave at -40 °C?" },
+
+      // Fast charging
+      fast_charging_plating: { label: "Sodium plating during fast charge", question: "What charging protocols and anode potentials trigger metallic sodium plating during 10-minute fast charging?" },
+      fast_charging_electrodes: { label: "Polyanionic fast charging", question: "How do 3D open-framework polyanionic cathodes preserve crystal lattice stability under ultra-fast 10C–20C cycling?" },
+      fast_ion_conduction: { label: "Interlayer spacing & transport", question: "How does interlayer spacing expansion in layered cathode materials accelerate bulk sodium ion diffusion during fast charging?" },
+
+      // Degradation
+      degradation: { label: "Degradation mechanisms", question: "What are the major degradation mechanisms of sodium-ion batteries?" },
+      tm_dissolution_crosstalk: { label: "Transition metal crosstalk", question: "What causes transition metal (Mn, Fe, Ni) dissolution from cathodes and subsequent poisoning of the anode SEI?" },
+      high_voltage_microcracking: { label: "High-voltage microcracking", question: "How do anisotropic lattice strain and intergranular cracking accelerate capacity fading above 4.0 V?" },
+
+      // Discovery gaps
+      unexplored_biomass_precursors: { label: "Biomass precursor gaps", question: "Which unexplored sustainable biomass precursors can achieve hard-carbon anodes with initial Coulombic efficiency exceeding 85%?" },
+      coin_cell_vs_pouch_cell: { label: "Coin vs pouch cell gap", question: "What discrepancies exist between flooded coin-cell literature data and lean-electrolyte pouch-cell electrochemical metrics?" },
+      air_moisture_stability_protocols: { label: "Standardized air stability", question: "What standardized testing protocols are missing in literature for evaluating air stability and moisture degradation of sodium cathodes?" },
     },
     gapCategories: {
       underexplored_material: "Underexplored material",
@@ -1419,12 +1466,45 @@ export const CONTENT = {
       custom: "自定义",
     },
     examples: {
+      // 正极材料
+      cathodes: { label: "有潜力的正极", question: "哪些正极材料表现出最有潜力的电化学性能？" },
+      cathode_phase_transitions: { label: "层状氧化物相变", question: "哪些掺杂与包覆策略最能有效缓解 P2/O3 型层状氧化物正极的不可逆相变？" },
+      polyanionic_stability: { label: "聚阴离子骨架稳定性", question: "钒基与铁基聚阴离子骨架材料在热稳定性与高倍率性能方面对比如何？" },
+
+      // 负极材料
       ice: { label: "首次库仑效率", question: "哪些因素对硬碳负极的首次库仑效率影响最大？" },
       hard_carbon_synthesis: { label: "硬碳合成条件", question: "哪种硬碳合成条件能带来最佳的钠离子电池性能？" },
-      degradation: { label: "衰减机理", question: "钠离子电池的主要衰减机理有哪些？" },
+      alloy_anodes_expansion: { label: "合金负极体积膨胀", question: "哪些纳米级结构设计能有效缓冲锡基与锑基钠合金负极的体积膨胀？" },
+
+      // 电解液与 SEI
       electrolytes_cycle_life: { label: "电解液与循环寿命", question: "不同钠离子电解液体系如何影响循环寿命？" },
-      cathodes: { label: "有潜力的正极", question: "哪些正极材料表现出最有潜力的性能？" },
+      ether_vs_carbonate: { label: "醚类与碳酸酯溶剂配位", question: "醚类与碳酸酯类溶剂配位结构如何决定 SEI 膜成分与钝化稳定性？" },
+      solid_electrolyte_interface: { label: "固态电解质界面", question: "哪些界面修饰策略能抑制固态钠电池中的钠枝晶生长并降低界面阻抗？" },
+
+      // 电化学性能比较
+      full_cell_vs_lfp: { label: "钠电全电池对比 LFP", question: "钠离子全电池在体积能量密度和循环寿命方面与磷酸铁锂（LFP）电池对比表现如何？" },
+      rate_kinetics_comparison: { label: "高倍率放电动力学", question: "在 5C 以上高倍率放电条件下，哪些正负极组合能保持最高的容量保持率？" },
+      mass_loading_impact: { label: "电极面载量影响", question: "商业级高面载量（>3 mAh/cm²）对钠离子传输阻抗和电池衰减有何影响？" },
+
+      // 低温性能
       low_temperature_gaps: { label: "低温研究空白", question: "钠离子电池低温性能存在哪些研究空白？" },
+      subzero_solvation_kinetics: { label: "零下电解液溶剂化", question: "哪些低熔点共溶剂与弱溶剂化电解液能在 -20 °C 以下维持高离子电导率？" },
+      subzero_anode_kinetics: { label: "零下硬碳动力学", question: "在 -40 °C 极寒条件下，硬碳材料的平台区与斜坡区储钠行为各有何种变化？" },
+
+      // 快充与大倍率
+      fast_charging_plating: { label: "快充析钠风险", question: "在 10 分钟超快充过程中，哪些充电倍率与负极电位会诱发金属钠析出？" },
+      fast_charging_electrodes: { label: "聚阴离子超快充", question: "三维开放骨架聚阴离子正极在 10C–20C 超高倍率循环下如何维持晶格结构稳定性？" },
+      fast_ion_conduction: { label: "层间距与快速传输", question: "层状正极材料的层间距拓宽如何加速快充过程中的体相钠离子扩散？" },
+
+      // 衰减与失效机理
+      degradation: { label: "衰减机理", question: "钠离子电池的主要衰减机理有哪些？" },
+      tm_dissolution_crosstalk: { label: "过渡金属溶出与穿梭", question: "正极过渡金属（Mn、Fe、Ni）溶出并在负极 SEI 处沉积造成失活的根本原因是什么？" },
+      high_voltage_microcracking: { label: "高电压晶间微裂纹", question: "在 4.0 V 以上高截止电压下，各向异性晶格应变与晶间微裂纹如何加速容量衰减？" },
+
+      // 发现与研究空白
+      unexplored_biomass_precursors: { label: "生物质前驱体空白", question: "哪些尚未充分探索的可持续生物质前驱体能制备出首次库仑效率超过 85% 的硬碳负极？" },
+      coin_cell_vs_pouch_cell: { label: "扣电与软包全电池差距", question: "过量电解液扣式半电池数据与贫液软包全电池电化学指标之间存在哪些文献偏差？" },
+      air_moisture_stability_protocols: { label: "空气稳定性标准规范", question: "评估钠电正极材料空气稳定性与耐湿劣化方面，文献中缺少哪些标准化测试协议？" },
     },
     gapCategories: {
       underexplored_material: "材料研究不足",

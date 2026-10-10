@@ -129,6 +129,27 @@ export const TEMPERATURE_OPTIONS = [
 export const DEPTH_IDS = ["quick", "standard", "deep"];
 
 export const EXAMPLE_QUESTIONS = [
+  // Cathode materials
+  {
+    id: "cathodes",
+    research_area: "cathode_materials",
+    subtopic: "prussian_blue",
+    metrics: ["specific_capacity", "cycle_retention"],
+  },
+  {
+    id: "cathode_phase_transitions",
+    research_area: "cathode_materials",
+    subtopic: "layered_oxide",
+    metrics: ["cycle_retention", "specific_capacity", "operating_voltage"],
+  },
+  {
+    id: "polyanionic_stability",
+    research_area: "cathode_materials",
+    subtopic: "polyanionic",
+    metrics: ["operating_voltage", "cycle_life", "rate_capability"],
+  },
+
+  // Anode materials
   {
     id: "ice",
     research_area: "anode_materials",
@@ -142,11 +163,13 @@ export const EXAMPLE_QUESTIONS = [
     metrics: ["specific_capacity", "initial_coulombic_efficiency", "cycle_retention"],
   },
   {
-    id: "degradation",
-    research_area: "degradation",
-    subtopic: "layered_oxide",
-    metrics: ["cycle_retention", "cycle_life"],
+    id: "alloy_anodes_expansion",
+    research_area: "anode_materials",
+    subtopic: "alloy",
+    metrics: ["cycle_retention", "reversible_capacity", "specific_capacity"],
   },
+
+  // Electrolytes & SEI
   {
     id: "electrolytes_cycle_life",
     research_area: "electrolytes_sei",
@@ -154,16 +177,116 @@ export const EXAMPLE_QUESTIONS = [
     metrics: ["cycle_retention", "coulombic_efficiency"],
   },
   {
-    id: "cathodes",
-    research_area: "cathode_materials",
-    subtopic: "prussian_blue",
-    metrics: ["specific_capacity", "cycle_retention"],
+    id: "ether_vs_carbonate",
+    research_area: "electrolytes_sei",
+    subtopic: "ether",
+    metrics: ["initial_coulombic_efficiency", "coulombic_efficiency", "cycle_retention"],
   },
+  {
+    id: "solid_electrolyte_interface",
+    research_area: "electrolytes_sei",
+    subtopic: "solid_state",
+    metrics: ["rate_capability", "operating_voltage", "cycle_retention"],
+  },
+
+  // Electrochemical performance
+  {
+    id: "full_cell_vs_lfp",
+    research_area: "electrochemical_performance",
+    subtopic: "layered_oxide",
+    metrics: ["energy_density", "cycle_retention", "specific_capacity"],
+  },
+  {
+    id: "rate_kinetics_comparison",
+    research_area: "electrochemical_performance",
+    subtopic: "hard_carbon",
+    metrics: ["rate_capability", "specific_capacity", "operating_voltage"],
+  },
+  {
+    id: "mass_loading_impact",
+    research_area: "electrochemical_performance",
+    subtopic: "electrolyte",
+    metrics: ["energy_density", "rate_capability", "cycle_retention"],
+  },
+
+  // Low temperature
   {
     id: "low_temperature_gaps",
     research_area: "low_temperature",
     subtopic: "any",
     metrics: ["specific_capacity", "rate_capability"],
+  },
+  {
+    id: "subzero_solvation_kinetics",
+    research_area: "low_temperature",
+    subtopic: "electrolyte",
+    metrics: ["rate_capability", "specific_capacity", "cycle_retention"],
+  },
+  {
+    id: "subzero_anode_kinetics",
+    research_area: "low_temperature",
+    subtopic: "hard_carbon",
+    metrics: ["reversible_capacity", "initial_coulombic_efficiency", "rate_capability"],
+  },
+
+  // Fast charging
+  {
+    id: "fast_charging_plating",
+    research_area: "fast_charging",
+    subtopic: "hard_carbon",
+    metrics: ["rate_capability", "cycle_retention", "coulombic_efficiency"],
+  },
+  {
+    id: "fast_charging_electrodes",
+    research_area: "fast_charging",
+    subtopic: "polyanionic",
+    metrics: ["rate_capability", "specific_capacity", "cycle_retention"],
+  },
+  {
+    id: "fast_ion_conduction",
+    research_area: "fast_charging",
+    subtopic: "layered_oxide",
+    metrics: ["rate_capability", "specific_capacity", "energy_density"],
+  },
+
+  // Degradation
+  {
+    id: "degradation",
+    research_area: "degradation",
+    subtopic: "layered_oxide",
+    metrics: ["cycle_retention", "cycle_life"],
+  },
+  {
+    id: "tm_dissolution_crosstalk",
+    research_area: "degradation",
+    subtopic: "layered_oxide",
+    metrics: ["cycle_life", "cycle_retention", "coulombic_efficiency"],
+  },
+  {
+    id: "high_voltage_microcracking",
+    research_area: "degradation",
+    subtopic: "layered_oxide",
+    metrics: ["cycle_retention", "operating_voltage", "cycle_life"],
+  },
+
+  // Discovery gaps
+  {
+    id: "unexplored_biomass_precursors",
+    research_area: "discovery_gaps",
+    subtopic: "hard_carbon",
+    metrics: ["initial_coulombic_efficiency", "reversible_capacity", "specific_capacity"],
+  },
+  {
+    id: "coin_cell_vs_pouch_cell",
+    research_area: "discovery_gaps",
+    subtopic: "layered_oxide",
+    metrics: ["cycle_retention", "initial_coulombic_efficiency", "energy_density"],
+  },
+  {
+    id: "air_moisture_stability_protocols",
+    research_area: "discovery_gaps",
+    subtopic: "layered_oxide",
+    metrics: ["cycle_retention", "specific_capacity", "initial_coulombic_efficiency"],
   },
 ];
 
@@ -262,6 +385,10 @@ export function exampleMeta(example, c) {
     subtopic: example.subtopic,
     metrics: example.metrics,
   };
+}
+
+export function curatedQuestionsForArea(areaId) {
+  return EXAMPLE_QUESTIONS.filter((item) => item.research_area === areaId);
 }
 
 export function defaultConfigFor(areaId) {

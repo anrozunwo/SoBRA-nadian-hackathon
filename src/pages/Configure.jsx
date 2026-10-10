@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Sparkles, PenTool, X } from "lucide-react";
 import FormSection from "@/components/configure/FormSection";
 import AreaGallery from "@/components/configure/AreaGallery";
 import OptionCardGrid from "@/components/configure/OptionCardGrid";
@@ -30,6 +30,9 @@ export default function Configure() {
   const area = areaById(config.research_area);
   const depth = depthMeta(config.depth, t);
   const examples = EXAMPLE_QUESTIONS.filter((item) => item.research_area === config.research_area).map((item) => exampleMeta(item, c));
+  const selectedExample = examples.find(
+    (item) => item.question.trim() === config.question.trim()
+  );
 
   const update = (patch) => setConfig((current) => ({ ...current, ...patch }));
 
@@ -52,7 +55,20 @@ export default function Configure() {
 
   const changeArea = (areaId) => {
     const next = defaultConfigFor(areaId);
-    update({ research_area: next.research_area, subtopic: next.subtopic, metrics: next.metrics });
+    const isCuratedFromAnyArea = EXAMPLE_QUESTIONS.some((item) => {
+      const meta = exampleMeta(item, c);
+      return meta.question.trim() === config.question.trim();
+    });
+    const patch = {
+      research_area: next.research_area,
+      subtopic: next.subtopic,
+      metrics: next.metrics,
+    };
+    if (isCuratedFromAnyArea) {
+      patch.question = "";
+    }
+    update(patch);
+    setError("");
   };
 
   const setTemperaturePreset = (presetId) => {
@@ -62,7 +78,13 @@ export default function Configure() {
 
   const applyExample = (example) => {
     const base = defaultConfigFor(example.research_area);
-    update({ ...base, question: example.question, subtopic: example.subtopic, metrics: example.metrics });
+    update({
+      ...base,
+      research_area: example.research_area,
+      question: example.question,
+      subtopic: example.subtopic || base.subtopic,
+      metrics: example.metrics?.length ? example.metrics : base.metrics,
+    });
     setError("");
   };
 
@@ -152,42 +174,126 @@ export default function Configure() {
             </FormSection>
 
             <FormSection title={t("configure.question.title")} hint={t("configure.question.hint")}>
-              <textarea
-                value={config.question}
-                onChange={(event) => {
-                  update({ question: event.target.value });
-                  setError("");
-                }}
-                rows={3}
-                placeholder={t("configure.question.placeholder")}
-                className="w-full resize-y rounded-xl border border-input bg-background px-4 py-3 text-[13.5px] leading-relaxed outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary/50 focus:ring-2 focus:ring-ring/20"
-              />
+              <div className="relative">
+                <div className="mb-2 flex items-center justify-between text-[11.5px]">
+                  <span className="font-medium text-muted-foreground flex items-center gap-1.5">
+                    {selectedExample ? (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                        <Sparkles className="h-3 w-3" />
+                        {t("configure.question.curatedBadge")}: {selectedExample.label}
+                      </span>
+                    ) : config.question.trim().length > 0 ? (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 font-medium text-muted-foreground">
+                        <PenTool className="h-3 w-3" />
+                        {t("configure.question.customBadge")}
+                      </span>
+                    ) : (
+                      <span>{t("configure.question.hint")}</span>
+                    )}
+                  </span>
+
+                  {config.question && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        update({ question: "" });
+                        setError("");
+                      }}
+                      className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                      title={t("configure.question.clear")}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      {t("configure.question.clear")}
+                    </button>
+                  )}
+                </div>
+
+                <textarea
+                  value={config.question}
+                  onChange={(event) => {
+                    update({ question: event.target.value });
+                    setError("");
+                  }}
+                  rows={3}
+                  placeholder={examples[0]?.question || t("configure.question.placeholder")}
+                  className="w-full resize-y rounded-xl border border-input bg-background px-4 py-3 text-[13.5px] leading-relaxed outline-none transition-all placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-ring/20 shadow-sm"
+                />
+              </div>
+
               {error && <p className="mt-2 text-[12.5px] leading-relaxed text-destructive">{error}</p>}
 
               {examples.length > 0 && (
-                <details className="group mt-4">
-                  <summary className="cursor-pointer text-[12px] font-medium text-primary/90">
-                    {t("configure.question.examples")} ({examples.length})
-                  </summary>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {examples.map((example) => (
-                      <button
-                        key={example.id}
-                        type="button"
-                        onClick={() => applyExample(example)}
-                        className="flex items-start gap-3 rounded-xl border border-border bg-surface/50 px-3.5 py-3 text-left text-[12.5px] leading-relaxed transition-colors hover:border-primary/30 hover:bg-surface"
-                      >
-                        <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
-                        <span>
-                          <span className="text-foreground/85">{example.question}</span>
-                          <span className="mt-1 block text-[10.5px] uppercase tracking-wider text-muted-foreground">
-                            {example.label}
-                          </span>
-                        </span>
-                      </button>
-                    ))}
+                <div className="mt-5 rounded-2xl border border-border/80 bg-surface/40 p-4 backdrop-blur-sm sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Sparkles className="h-3.5 w-3.5" />
+                      </span>
+                      <h3 className="text-[13px] font-semibold tracking-tight text-foreground">
+                        {t("configure.question.curatedTitle", { area: areaTitle(config.research_area, c) })}
+                      </h3>
+                      <span className="rounded-full bg-surface border border-border px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground">
+                        {examples.length}
+                      </span>
+                    </div>
+                    <p className="text-[11.5px] text-muted-foreground hidden sm:block">
+                      {t("configure.question.curatedHint")}
+                    </p>
                   </div>
-                </details>
+
+                  <div className="mt-3.5 grid gap-2.5 sm:grid-cols-1 md:grid-cols-3">
+                    {examples.map((example) => {
+                      const isSelected = config.question.trim() === example.question.trim();
+                      return (
+                        <button
+                          key={example.id}
+                          type="button"
+                          onClick={() => applyExample(example)}
+                          className={`group relative flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all duration-200 cursor-pointer ${
+                            isSelected
+                              ? "border-primary/60 bg-primary/[0.08] shadow-sm ring-1 ring-primary/30"
+                              : "border-border/70 bg-card hover:border-primary/40 hover:bg-surface hover:shadow-sm"
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-block rounded-md bg-secondary/80 px-2 py-0.5 text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
+                                {example.label}
+                              </span>
+                              {isSelected && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground shadow-xs">
+                                  <Check className="h-3 w-3 stroke-[3]" />
+                                  {t("configure.question.selected")}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-2 text-[12.5px] leading-relaxed text-foreground/90 font-normal">
+                              {example.question}
+                            </p>
+                          </div>
+
+                          <div className="mt-3 flex items-center justify-between pt-2 border-t border-border/40 text-[11px]">
+                            <span className="text-muted-foreground text-[10.5px]">
+                              {subtopicLabel(example.research_area, example.subtopic, c)}
+                            </span>
+                            <span className={`inline-flex items-center gap-1 font-medium transition-colors ${
+                              isSelected ? "text-primary" : "text-muted-foreground group-hover:text-primary"
+                            }`}>
+                              {isSelected ? (
+                                <span>{t("configure.question.selected")}</span>
+                              ) : (
+                                <>
+                                  <span>{t("configure.question.useThis")}</span>
+                                  <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                                </>
+                              )}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
             </FormSection>
           </div>

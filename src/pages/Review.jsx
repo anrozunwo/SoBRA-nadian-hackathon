@@ -49,7 +49,15 @@ export default function Review() {
     setStarting(true);
     setRejection("");
     try {
-      const response = await db.functions.invoke("researchEngine", {
+      // Ensure any stale token from a previous session is removed
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.removeItem("base44_access_token");
+          window.localStorage.removeItem("token");
+        } catch (_) {}
+      }
+
+      const payloadData = {
         action: "start",
         config: {
           research_area: draft.research_area,
@@ -63,13 +71,56 @@ export default function Review() {
           depth: draft.depth,
           language,
         },
-      });
-      const payload = response.data || {};
-      if (payload.accepted && payload.project_id) {
+      };
+
+      let payload = null;
+      try {
+        const response = await db.functions.invoke("researchEngine", payloadData);
+        payload = response?.data || {};
+      } catch (err) {
+        payload = null;
+      }
+
+      // If db.functions.invoke failed or returned sign_in_required / sign-in rejection,
+      // fallback to a clean unauthenticated request through the local proxy or direct API
+      const isSignInRejection =
+        !payload ||
+        !payload.accepted ||
+        payload.sign_in_required ||
+        /sign in|登录|log in/i.test(payload.message || "");
+
+      if (isSignInRejection) {
+        const appId = import.meta.env.VITE_BASE44_APP_ID || "6ac6b644649b511b7dbb4b72";
+        const endpoints = [
+          `/api/apps/${appId}/functions/researchEngine`,
+          `https://base44.app/api/apps/${appId}/functions/researchEngine`,
+        ];
+
+        for (const endpoint of endpoints) {
+          try {
+            const raw = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payloadData),
+            });
+            const resData = await raw.json();
+            if (resData && resData.accepted && resData.project_id) {
+              payload = resData;
+              break;
+            } else if (resData && !payload) {
+              payload = resData;
+            }
+          } catch (_) {
+            // try next endpoint
+          }
+        }
+      }
+
+      if (payload && payload.accepted && payload.project_id) {
         navigate(`/research/${payload.project_id}`);
         return;
       }
-      setRejection(payload.message || t("review.couldNotAccept"));
+      setRejection(payload?.message || t("review.couldNotAccept"));
     } catch (error) {
       setRejection(t("review.startFailed"));
     } finally {

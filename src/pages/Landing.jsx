@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronDown, Microscope, ShieldCheck } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
@@ -23,7 +23,13 @@ export default function Landing() {
   const { t, c } = useI18n();
   const examplesRef = useRef(null);
 
-  const examples = EXAMPLE_QUESTIONS.map((item) => exampleMeta(item, c));
+  const examples = useMemo(() => {
+    return RESEARCH_AREAS.map((area) =>
+      EXAMPLE_QUESTIONS.find((item) => item.research_area === area.id)
+    )
+      .filter(Boolean)
+      .map((item) => exampleMeta(item, c));
+  }, [c]);
 
   const startFromArea = (areaId) => {
     writeDraft(defaultConfigFor(areaId));
