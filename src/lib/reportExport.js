@@ -16,7 +16,10 @@ function fmtDate(iso) {
 }
 
 export function publicReportUrl(id) {
-  return `https://sobra.netlify.app/report/${id}`;
+  const origin = typeof window !== "undefined" && window.location?.origin
+    ? window.location.origin
+    : "https://sosobra.netlify.app";
+  return `${origin}/report/${id}`;
 }
 
 export function shareTwitter(url, text) {
@@ -272,31 +275,30 @@ export function buildReportHtmlPage(data, ctx) {
   const listItems = (items) =>
     items.length
       ? `<ul class="items">${items
-          .map(
-            (i) =>
-              `<li><span class="tag">${esc(i.label || "")}</span><strong>${esc(i.title || "")}</strong> — ${esc(i.statement || "")}${
-                i.confidence ? ` <em class="conf">${esc(t("label.confidence", { value: i.confidence }))}</em>` : ""
-              }</li>`
-          )
-          .join("")}</ul>`
+        .map(
+          (i) =>
+            `<li><span class="tag">${esc(i.label || "")}</span><strong>${esc(i.title || "")}</strong> — ${esc(i.statement || "")}${i.confidence ? ` <em class="conf">${esc(t("label.confidence", { value: i.confidence }))}</em>` : ""
+            }</li>`
+        )
+        .join("")}</ul>`
       : `<p class="empty">${esc(t("summary.empty"))}</p>`;
 
   const table = experiments.length
     ? `<div class="table-wrap"><table><thead><tr><th>${t("table.col.material")}</th><th>${t("table.col.synthesisTemperature")}</th><th>${t("table.col.electrolyte")}</th><th>${t("table.col.testTemperature")}</th><th>${t("table.col.capacity")}</th><th>${t("table.col.ice")}</th><th>${t("table.col.retention")}</th><th>${t("table.col.cycles")}</th><th>${t("table.col.source")}</th></tr></thead><tbody>${experiments
-          .map(
-            (e) =>
-              `<tr><td>${esc(e.material)}</td><td>${esc(e.synthesis_temperature)}</td><td>${esc(e.electrolyte)}</td><td>${esc(e.temperature)}</td><td>${esc(e.specific_capacity)}</td><td>${esc(e.initial_coulombic_efficiency)}</td><td>${esc(e.cycle_retention)}</td><td>${esc(e.cycle_count)}</td><td>${esc(e.paper_title)}</td></tr>`
-          )
-          .join("")}</tbody></table></div>`
+      .map(
+        (e) =>
+          `<tr><td>${esc(e.material)}</td><td>${esc(e.synthesis_temperature)}</td><td>${esc(e.electrolyte)}</td><td>${esc(e.temperature)}</td><td>${esc(e.specific_capacity)}</td><td>${esc(e.initial_coulombic_efficiency)}</td><td>${esc(e.cycle_retention)}</td><td>${esc(e.cycle_count)}</td><td>${esc(e.paper_title)}</td></tr>`
+      )
+      .join("")}</tbody></table></div>`
     : `<p class="empty">${esc(t("table.empty"))}</p>`;
 
   const evidenceItems = evidence.length
     ? `<ul class="items">${evidence
-          .map(
-            (ev) =>
-              `<li><strong>${esc(ev.paper_title || "")}</strong> <span class="muted">(${ev.year || ""})${ev.doi ? ` · doi:${esc(ev.doi)}` : ""}</span> — ${esc(ev.evidence_text || "")}</li>`
-          )
-          .join("")}</ul>`
+      .map(
+        (ev) =>
+          `<li><strong>${esc(ev.paper_title || "")}</strong> <span class="muted">(${ev.year || ""})${ev.doi ? ` · doi:${esc(ev.doi)}` : ""}</span> — ${esc(ev.evidence_text || "")}</li>`
+      )
+      .join("")}</ul>`
     : `<p class="empty">${esc(t("evidence.summary", { claims: 0, sources: 0 }))}</p>`;
 
   const card = (title, desc, body) =>
