@@ -1,0 +1,96 @@
+{
+  "name": "Paper",
+  "type": "object",
+  "properties": {
+    "dedup_key": {
+      "type": "string"
+    },
+    "doi": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "abstract": {
+      "type": "string"
+    },
+    "year": {
+      "type": "number"
+    },
+    "authors": {
+      "type": "string"
+    },
+    "first_author": {
+      "type": "string"
+    },
+    "venue": {
+      "type": "string"
+    },
+    "citations": {
+      "type": "number"
+    },
+    "open_access": {
+      "type": "boolean"
+    },
+    "pdf_url": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "paper_type": {
+      "type": "string"
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "relevance": {
+      "type": "number"
+    },
+    "full_text_available": {
+      "type": "boolean"
+    },
+    "is_seed": {
+      "type": "boolean"
+    },
+    "rank": {
+      "type": "number"
+    },
+    "project_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

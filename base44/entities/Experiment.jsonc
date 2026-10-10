@@ -1,0 +1,105 @@
+{
+  "name": "Experiment",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string"
+    },
+    "paper_id": {
+      "type": "string"
+    },
+    "paper_title": {
+      "type": "string"
+    },
+    "paper_year": {
+      "type": "number"
+    },
+    "paper_doi": {
+      "type": "string"
+    },
+    "material": {
+      "type": "string"
+    },
+    "material_category": {
+      "type": "string"
+    },
+    "precursor": {
+      "type": "string"
+    },
+    "synthesis_method": {
+      "type": "string"
+    },
+    "synthesis_temperature": {
+      "type": "number"
+    },
+    "synthesis_duration": {
+      "type": "string"
+    },
+    "atmosphere": {
+      "type": "string"
+    },
+    "electrolyte": {
+      "type": "string"
+    },
+    "electrolyte_concentration": {
+      "type": "string"
+    },
+    "electrode_loading": {
+      "type": "number"
+    },
+    "current_density": {
+      "type": "string"
+    },
+    "c_rate": {
+      "type": "number"
+    },
+    "temperature": {
+      "type": "number"
+    },
+    "specific_capacity": {
+      "type": "number"
+    },
+    "initial_coulombic_efficiency": {
+      "type": "number"
+    },
+    "cycle_retention": {
+      "type": "number"
+    },
+    "cycle_count": {
+      "type": "number"
+    },
+    "voltage_range": {
+      "type": "string"
+    },
+    "source_evidence": {
+      "type": "string"
+    },
+    "data_reported": {
+      "type": "boolean"
+    },
+    "full_text_available": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "project_id"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

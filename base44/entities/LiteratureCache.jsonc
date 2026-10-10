@@ -1,0 +1,52 @@
+{
+  "name": "LiteratureCache",
+  "type": "object",
+  "properties": {
+    "cache_key": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "query": {
+      "type": "string"
+    },
+    "filters": {
+      "type": "object"
+    },
+    "payload": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "paper_count": {
+      "type": "number"
+    },
+    "fetched_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cache_key",
+    "provider"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

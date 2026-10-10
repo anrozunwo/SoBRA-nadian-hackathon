@@ -1,0 +1,76 @@
+{
+  "name": "ResearchInsight",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "finding",
+        "trend",
+        "contradiction",
+        "gap",
+        "opportunity"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "statement": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string",
+      "enum": [
+        "FACT",
+        "INFERENCE",
+        "HYPOTHESIS"
+      ]
+    },
+    "confidence": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "details": {
+      "type": "object"
+    },
+    "order": {
+      "type": "number"
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_count": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "project_id",
+    "kind"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "description": "The role of the user in the app",
+      "enum": [
+        "admin",
+        "user"
+      ]
+    },
+    "onboarding_completed": {
+      "type": "boolean",
+      "description": "Set once the first-run tour has been completed or skipped, so it is not shown again"
+    },
+    "onboarding_completed_at": {
+      "type": "string",
+      "description": "Timestamp of when the first-run tour was completed"
+    },
+    "bonus_credits": {
+      "type": "number",
+      "description": "Granted bonus research runs. Each one allows one extra research run beyond the daily free allowance; decremented when a run starts."
+    }
+  },
+  "required": [
+    "role"
+  ]
+}

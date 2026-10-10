@@ -1,0 +1,394 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import FormSection from "@/components/configure/FormSection";
+import AreaGallery from "@/components/configure/AreaGallery";
+import OptionCardGrid from "@/components/configure/OptionCardGrid";
+import RangeField from "@/components/configure/RangeField";
+import OptionChips from "@/components/OptionChips";
+import {
+  ANY_SUBTOPIC, METRIC_IDS, RESEARCH_TYPE_IDS, OPEN_ACCESS_IDS,
+  TEMPERATURE_OPTIONS, DEPTH_IDS, EXAMPLE_QUESTIONS, areaById, defaultConfigFor,
+  areaTitle, areaExamples, subtopicLabel, openAccessLabel, openAccessHint,
+  depthMeta, exampleMeta, temperatureLabel, METRIC_ICONS, RESEARCH_TYPE_ICONS, OPEN_ACCESS_ICONS,
+} from "@/lib/researchConfig";
+import { readDraft, writeDraft } from "@/lib/researchDraft";
+import { useI18n } from "@/lib/i18n";
+
+const STEPS = ["focus", "scope", "depth"];
+
+export default function Configure() {
+  const navigate = useNavigate();
+  const { t, c } = useI18n();
+  const [config, setConfig] = useState(() => {
+    const draft = readDraft();
+    return draft && draft.research_area ? draft : defaultConfigFor("anode_materials");
+  });
+  const [step, setStep] = useState(0);
+  const [error, setError] = useState("");
+
+  const area = areaById(config.research_area);
+  const depth = depthMeta(config.depth, t);
+  const examples = EXAMPLE_QUESTIONS.filter((item) => item.research_area === config.research_area).map((item) => exampleMeta(item, c));
+
+  const update = (patch) => setConfig((current) => ({ ...current, ...patch }));
+
+  const applyRecommendedMetrics = () => update({ metrics: [...area.defaultMetrics] });
+  const setTemperatureRange = ([min, max]) => update({ temperature: { preset: "custom", min, max } });
+  const setYearRange = ([from, to]) => update({ publication_years: { from, to } });
+
+  const TEMP_BOUNDS = [-40, 80];
+  const temperaturePreset = config.temperature?.preset || "any";
+  const temperatureValue = (() => {
+    if (temperaturePreset === "custom") {
+      return [config.temperature?.min ?? TEMP_BOUNDS[0], config.temperature?.max ?? TEMP_BOUNDS[1]];
+    }
+    const preset = TEMPERATURE_OPTIONS.find((option) => option.id === temperaturePreset);
+    if (!preset || (preset.min === null && preset.max === null)) return [...TEMP_BOUNDS];
+    return [preset.min ?? TEMP_BOUNDS[0], preset.max ?? TEMP_BOUNDS[1]];
+  })();
+  const years = config.publication_years || { from: 2018, to: 2026 };
+  const yearSpan = Math.max(0, years.to - years.from + 1);
+
+  const changeArea = (areaId) => {
+    const next = defaultConfigFor(areaId);
+    update({ research_area: next.research_area, subtopic: next.subtopic, metrics: next.metrics });
+  };
+
+  const setTemperaturePreset = (presetId) => {
+    const preset = TEMPERATURE_OPTIONS.find((option) => option.id === presetId) || TEMPERATURE_OPTIONS[0];
+    update({ temperature: { preset: preset.id, min: preset.min, max: preset.max } });
+  };
+
+  const applyExample = (example) => {
+    const base = defaultConfigFor(example.research_area);
+    update({ ...base, question: example.question, subtopic: example.subtopic, metrics: example.metrics });
+    setError("");
+  };
+
+  const validate = () => {
+    if (config.question.trim().length < 8) {
+      setError(t("configure.question.error"));
+      setStep(0);
+      return false;
+    }
+    setError("");
+    return true;
+  };
+
+  const goNext = () => {
+    if (step === 0 && !validate()) return;
+    setStep((current) => Math.min(STEPS.length - 1, current + 1));
+  };
+
+  const submit = () => {
+    if (!validate()) return;
+    writeDraft({ ...config, question: config.question.trim() });
+    navigate("/review");
+  };
+
+  const optionGroups = {
+    subtopic: [ANY_SUBTOPIC, ...area.subtopics].map((id) => ({
+      id,
+      label: subtopicLabel(config.research_area, id, c),
+    })),
+    metrics: METRIC_IDS.map((id) => ({ id, label: c.metrics[id], icon: METRIC_ICONS[id] })),
+    temperature: TEMPERATURE_OPTIONS.map((item) => ({ id: item.id, label: c.temperatures[item.id] })),
+    types: RESEARCH_TYPE_IDS.map((id) => ({ id, label: c.researchTypes[id], icon: RESEARCH_TYPE_ICONS[id] })),
+    access: OPEN_ACCESS_IDS.map((id) => ({
+      id,
+      label: openAccessLabel(id, c),
+      hint: openAccessHint(id, c),
+      icon: OPEN_ACCESS_ICONS[id],
+    })),
+  };
+
+  const metricCount = config.metrics.length;
+
+  return (
+    <div className="bg-background">
+      <main className="mx-auto max-w-5xl px-5 pb-4 pt-8">
+        <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+          {t("configure.eyebrow", { step: step + 1, total: STEPS.length })}
+        </p>
+        <h1 className="mt-2.5 font-display text-2xl tracking-tight sm:text-3xl">{t("configure.title")}</h1>
+        <p className="mt-2.5 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">{t("configure.body")}</p>
+
+        <ol className="mt-6 flex flex-wrap items-center gap-2">
+          {STEPS.map((key, index) => {
+            const active = index === step;
+            const done = index < step;
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  onClick={() => index < step && setStep(index)}
+                  disabled={index > step}
+                  aria-current={active ? "step" : undefined}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[12.5px] transition-colors ${
+                    active
+                      ? "border-primary/40 bg-primary text-primary-foreground"
+                      : done
+                        ? "border-border bg-surface text-foreground/80 hover:border-primary/30"
+                        : "border-border text-muted-foreground/70"
+                  }`}
+                >
+                  <span className="num">{index + 1}</span>
+                  {t(`configure.step.${key}`)}
+                  {done && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        {step === 0 && (
+          <div className="mt-6 space-y-4">
+            <FormSection title={t("configure.area.title")} hint={t("configure.area.hint")}>
+              <AreaGallery value={config.research_area} onChange={changeArea} />
+              <p className="mt-4 text-[12px] text-muted-foreground">
+                {t("configure.area.examples", { list: areaExamples(config.research_area, c).join(" · ") })}
+              </p>
+            </FormSection>
+
+            <FormSection title={t("configure.question.title")} hint={t("configure.question.hint")}>
+              <textarea
+                value={config.question}
+                onChange={(event) => {
+                  update({ question: event.target.value });
+                  setError("");
+                }}
+                rows={3}
+                placeholder={t("configure.question.placeholder")}
+                className="w-full resize-y rounded-xl border border-input bg-background px-4 py-3 text-[13.5px] leading-relaxed outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary/50 focus:ring-2 focus:ring-ring/20"
+              />
+              {error && <p className="mt-2 text-[12.5px] leading-relaxed text-destructive">{error}</p>}
+
+              {examples.length > 0 && (
+                <details className="group mt-4">
+                  <summary className="cursor-pointer text-[12px] font-medium text-primary/90">
+                    {t("configure.question.examples")} ({examples.length})
+                  </summary>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {examples.map((example) => (
+                      <button
+                        key={example.id}
+                        type="button"
+                        onClick={() => applyExample(example)}
+                        className="flex items-start gap-3 rounded-xl border border-border bg-surface/50 px-3.5 py-3 text-left text-[12.5px] leading-relaxed transition-colors hover:border-primary/30 hover:bg-surface"
+                      >
+                        <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+                        <span>
+                          <span className="text-foreground/85">{example.question}</span>
+                          <span className="mt-1 block text-[10.5px] uppercase tracking-wider text-muted-foreground">
+                            {example.label}
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </FormSection>
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <FormSection title={t("configure.subtopic.title")} hint={t("configure.subtopic.hint")}>
+              <OptionChips
+                options={optionGroups.subtopic}
+                value={config.subtopic}
+                onChange={(value) => update({ subtopic: value })}
+              />
+            </FormSection>
+
+            <FormSection
+              title={t("configure.metrics.title")}
+              hint={t("configure.metrics.hint")}
+              action={
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] text-muted-foreground num">
+                    {t("configure.metrics.selected", { count: metricCount })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={applyRecommendedMetrics}
+                    className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+                  >
+                    {t("configure.metrics.recommended")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => update({ metrics: [] })}
+                    className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+                  >
+                    {t("configure.metrics.clear")}
+                  </button>
+                </div>
+              }
+            >
+              <OptionCardGrid
+                options={optionGroups.metrics}
+                value={config.metrics}
+                onChange={(value) => update({ metrics: value })}
+                multiple
+                columns={3}
+              />
+            </FormSection>
+
+            <FormSection title={t("configure.temperature.title")} hint={t("configure.temperature.hint")}>
+              <OptionChips
+                options={optionGroups.temperature}
+                value={temperaturePreset}
+                onChange={setTemperaturePreset}
+              />
+              <div className="mt-4">
+                <RangeField
+                  min={TEMP_BOUNDS[0]}
+                  max={TEMP_BOUNDS[1]}
+                  step={5}
+                  value={temperatureValue}
+                  onChange={setTemperatureRange}
+                  leftLabel={`${TEMP_BOUNDS[0]} °C`}
+                  rightLabel={`${TEMP_BOUNDS[1]} °C`}
+                  minThumbLabel={t("configure.temperature.min")}
+                  maxThumbLabel={t("configure.temperature.max")}
+                />
+                <p className="mt-2 text-[11.5px] leading-relaxed text-muted-foreground">
+                  {t("configure.temperature.drag")} {temperatureLabel(config.temperature, c)}
+                </p>
+              </div>
+            </FormSection>
+
+            <FormSection title={t("configure.years.title")} hint={t("configure.years.hint")}>
+              <RangeField
+                min={1990}
+                max={2035}
+                step={1}
+                value={[years.from, years.to]}
+                onChange={setYearRange}
+                leftLabel="1990"
+                rightLabel="2035"
+                minThumbLabel={t("configure.years.from")}
+                maxThumbLabel={t("configure.years.to")}
+              />
+              <p className="mt-2 text-[11.5px] leading-relaxed text-muted-foreground num">
+                {t("configure.years.span", { count: yearSpan })}
+              </p>
+            </FormSection>
+
+            <FormSection title={t("configure.type.title")} hint={t("configure.type.hint")}>
+              <OptionCardGrid
+                options={optionGroups.types}
+                value={config.research_types}
+                onChange={(value) => update({ research_types: value })}
+                multiple
+                columns={2}
+              />
+            </FormSection>
+
+            <FormSection title={t("configure.access.title")} hint={t("configure.access.hint")}>
+              <OptionCardGrid
+                options={optionGroups.access}
+                value={config.open_access}
+                onChange={(value) => update({ open_access: value })}
+                columns={1}
+              />
+            </FormSection>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="mt-6">
+            <FormSection title={t("configure.depth.title")} hint={t("configure.depth.hint")}>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {DEPTH_IDS.map((id) => {
+                  const option = depthMeta(id, t);
+                  const selected = config.depth === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => update({ depth: id })}
+                      className={`flex h-full flex-col rounded-2xl border p-4 text-left transition-all duration-300 ${
+                        selected ? "border-primary/50 bg-surface shadow-sm" : "border-border hover:border-primary/25"
+                      }`}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-[14px] font-semibold tracking-tight">{option.title}</span>
+                        {selected && <Check className="h-4 w-4 text-primary" strokeWidth={2.5} />}
+                      </span>
+                      <span className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
+                        {option.tagline}
+                      </span>
+                      <span className="mt-3 text-[13px] font-medium text-foreground/85 num">{option.papers}</span>
+                      <span className="mt-0.5 text-[11.5px] text-muted-foreground">{option.deep}</span>
+                      <span className="mt-3 space-y-1.5">
+                        {option.bullets.map((bullet) => (
+                          <span key={bullet} className="flex items-start gap-2 text-[12px] leading-relaxed text-muted-foreground">
+                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60" />
+                            {bullet}
+                          </span>
+                        ))}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </FormSection>
+          </div>
+        )}
+
+        <div className="sticky bottom-0 z-20 mt-5 border-t border-border bg-background/90 backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <p className="text-[12px] text-muted-foreground">
+              <span className="font-medium text-foreground">{areaTitle(config.research_area, c)}</span>
+              {" · "}
+              {depth.title}
+              {" · "}
+              {metricCount === 1
+                ? t("configure.summary.metric", { count: metricCount, list: c.metrics[config.metrics[0]] || "" })
+                : t("configure.summary.metrics", {
+                    count: metricCount,
+                    list: config.metrics.map((id) => c.metrics[id]).filter(Boolean).slice(0, 2).join(", "),
+                  })}
+              <span className="mt-0.5 block">{t("configure.summary.scope", { scope: depth.papers })}</span>
+            </p>
+            <div className="flex items-center gap-2">
+              {step > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setStep((current) => Math.max(0, current - 1))}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-[13px] font-medium transition-colors hover:border-primary/30"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  {t("common.back")}
+                </button>
+              )}
+              {step < STEPS.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={goNext}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  {t("common.continue")}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={submit}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  {t("configure.review")}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
