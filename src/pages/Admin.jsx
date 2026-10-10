@@ -22,7 +22,7 @@ export default function Admin() {
     } catch (err) {
       setError(t("admin.loadError"));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   useEffect(() => {

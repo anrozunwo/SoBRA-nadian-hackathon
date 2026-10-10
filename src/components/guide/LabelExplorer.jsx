@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { AlertTriangle } from "lucide-react";
-import LabelBadge, { ConfidenceTag } from "@/components/LabelBadge";
+import LabelBadge from "@/components/LabelBadge";
 import { LABEL_ORDER, LABEL_STYLES, CONFIDENCE_CLASS } from "@/lib/researchConfig";
 import { useGuide } from "@/lib/guideContent";
 import { useI18n } from "@/lib/i18n";

@@ -4,8 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, Play, User } from "lucide-react";
 
-import {
-  areaById, areaTitle, depthMeta, metricLabels, researchTypeLabels, openAccessLabel,
+import { areaTitle, depthMeta, metricLabels, researchTypeLabels, openAccessLabel,
   subtopicLabel, temperatureLabel, EXAMPLE_QUESTIONS, defaultConfigFor, exampleMeta,
 } from "@/lib/researchConfig";
 import { readDraft, writeDraft } from "@/lib/researchDraft";
