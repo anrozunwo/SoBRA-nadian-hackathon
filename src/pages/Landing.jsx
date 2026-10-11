@@ -1,6 +1,6 @@
 import React, { useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ChevronDown, Microscope, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronDown, Microscope, Play, ShieldCheck } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import AreaCard from "@/components/landing/AreaCard";
 import { RESEARCH_AREAS, EXAMPLE_QUESTIONS, defaultConfigFor, exampleMeta } from "@/lib/researchConfig";
@@ -121,6 +121,65 @@ export default function Landing() {
 
             <div className="mt-5 rounded-2xl bg-surface p-3.5 text-[12px] leading-relaxed text-muted-foreground">
               {t("landing.offlineNote")}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Product Demo" className="border-b border-border bg-card/30 py-10 lg:py-12">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="mx-auto max-w-2xl text-center">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              <Play className="h-3 w-3 text-primary" />
+              {t("landing.videoBadge")}
+            </div>
+            <h2 className="mt-3 font-display text-xl tracking-tight sm:text-2xl">
+              {t("landing.videoTitle")}
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">
+              {t("landing.videoBody")}
+            </p>
+          </div>
+
+          <div className="mt-8 flex flex-col items-center">
+            <div className="relative w-full max-w-[700px] overflow-hidden rounded-[10px] border border-border bg-card shadow-md transition-shadow hover:shadow-lg">
+              <div className="relative aspect-[7/4] w-full">
+                <iframe
+                  width="700px"
+                  height="400px"
+                  src="https://embed.app.guidde.com/playbooks/2WQyux154Lj2zAQQDkwuCo?mode=videoOnly"
+                  title="Explore Data Analysis and Research Management in Guidde Demo"
+                  frameBorder="0"
+                  referrerPolicy="unsafe-url"
+                  allowFullScreen={true}
+                  allow="clipboard-write"
+                  sandbox="allow-popups allow-popups-to-escape-sandbox allow-scripts allow-forms allow-same-origin allow-presentation"
+                  style={{ borderRadius: "10px" }}
+                  className="absolute inset-0 h-full w-full"
+                />
+              </div>
+            </div>
+
+            <div style={{ display: "none" }}>
+              <p>00:00: Welcome to use SoBra. </p>
+              <p>00:02: Open the website, and your can adjust interface language.</p>
+              <p>00:06: Select the light theme  adjust the visual appearance.</p>
+              <p>00:10: Continue to the next stage.</p>
+              <p>00:12: Discover section to begin exploring.</p>
+              <p>00:15: Continue to analysis and configurations.</p>
+              <p>00:19: Examine proposed scientific direction, and innovative hypotheses.</p>
+              <p>00:24: Proceed to the next phase.</p>
+              <p>00:27: Explore low-temperature performance metrics to understand how materials behave under</p>
+              <p>00:31: cold conditions.</p>
+              <p>00:33: Now complete the setup and onboarding.</p>
+              <p>00:37: Input the passcode to gain access to the site.</p>
+              <p>00:40: Click Enter button. </p>
+              <p>00:42: Check out the 'Explain to Grandma' page first.</p>
+              <p>00:46: Navigate to the research records section to review documented studies and analyses.</p>
+              <p>00:52: Check out all past search papers and report.</p>
+              <p>00:55: Initiate a new research with the New Research button.</p>
+              <p>00:59: Enjoy research!</p>
+              <p>01:00: This is SoBRA.</p>
             </div>
           </div>
         </div>
