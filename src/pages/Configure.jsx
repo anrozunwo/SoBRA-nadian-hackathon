@@ -33,6 +33,7 @@ export default function Configure() {
   const selectedExample = examples.find(
     (item) => item.question.trim() === config.question.trim()
   );
+  const hasQuestion = Boolean(config.question?.trim());
 
   const update = (patch) => setConfig((current) => ({ ...current, ...patch }));
 
@@ -476,7 +477,8 @@ export default function Configure() {
                 <button
                   type="button"
                   onClick={goNext}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                  disabled={!hasQuestion}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t("common.continue")}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -485,7 +487,8 @@ export default function Configure() {
                 <button
                   type="button"
                   onClick={submit}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                  disabled={!hasQuestion}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t("configure.review")}
                   <ArrowRight className="h-3.5 w-3.5" />
