@@ -184,14 +184,14 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="mx-auto max-w-6xl px-5 py-8">
+      <section aria-label="Evidence principle" className="mx-auto max-w-6xl px-5 py-8">
         <div className="rounded-2xl border border-border bg-card p-5">
           <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{t("landing.evidenceTitle")}</p>
           <p className="mt-2.5 max-w-4xl text-[12.5px] leading-relaxed text-muted-foreground">
             {t("landing.evidenceBody")}
           </p>
         </div>
-      </footer>
+      </section>
 
       <section className="mx-auto max-w-6xl px-5 pb-14">
         <div className="overflow-hidden rounded-3xl border border-primary/25 bg-primary text-primary-foreground">

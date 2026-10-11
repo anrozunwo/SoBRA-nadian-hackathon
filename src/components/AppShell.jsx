@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import SideRail from "@/components/shell/SideRail";
 import MobileTopBar from "@/components/shell/MobileTopBar";
+import AppFooter from "@/components/shell/AppFooter";
 import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
 import LockScreen from "@/components/LockScreen";
 import { useLock } from "@/lib/lock";
@@ -45,6 +46,7 @@ export default function AppShell() {
         <main className="min-w-0 flex-1">
           <Outlet />
         </main>
+        <AppFooter />
       </div>
       <OnboardingFlow />
     </div>

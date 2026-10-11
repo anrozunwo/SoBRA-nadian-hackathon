@@ -43,8 +43,8 @@ const AuthenticatedApp = () => {
           <Route path="/r/:id" element={<ReportShort />} />
           <Route path="/configure" element={<Configure />} />
           <Route path="/review" element={<Review />} />
+          <Route path="*" element={<PageNotFound />} />
         </Route>
-        <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LockProvider>
   );
