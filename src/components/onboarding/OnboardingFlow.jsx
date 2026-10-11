@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, KeyRound, Loader2, X } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
+import AppFooter from "@/components/shell/AppFooter";
 import StepConfigure from "@/components/onboarding/StepConfigure";
 import StepEvidence from "@/components/onboarding/StepEvidence";
 import StepPipeline from "@/components/onboarding/StepPipeline";
@@ -29,11 +30,18 @@ export default function OnboardingFlow() {
   const [passcode, setPasscode] = useState("");
   const [passcodeErr, setPasscodeErr] = useState("");
   const [unlocked, setUnlocked] = useState(false);
+  const scrollRef = useRef(null);
 
   // Derived — placed here so the Escape keydown closure captures current values.
   const isLastStep = index === STEPS.length - 1;
   // Navigation away from the last step is only allowed once the passcode has been verified.
   const lastStepLocked = isLastStep && !unlocked;
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [index]);
 
   useEffect(() => {
     if (isOnboardingPending(user)) setVisible(true);
@@ -61,6 +69,14 @@ export default function OnboardingFlow() {
     setVisible(false);
     markOnboardingSeen();
     if (destination) navigate(destination);
+  };
+
+  const handleFooterNavigate = (event) => {
+    if (lastStepLocked) {
+      if (event) event.preventDefault();
+      return;
+    }
+    close();
   };
 
   const finishWithPasscode = async () => {
@@ -114,7 +130,7 @@ export default function OnboardingFlow() {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-3xl px-5 py-7 sm:py-10">
           <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
             {t("onboarding.eyebrow")} · {t(`onboarding.step.${step}`)}
@@ -227,6 +243,8 @@ export default function OnboardingFlow() {
           </div>
         </div>
       </footer>
+
+      <AppFooter containerClassName="max-w-3xl" onNavigate={handleFooterNavigate} />
     </div>
   );
 }

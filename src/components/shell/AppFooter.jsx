@@ -5,22 +5,27 @@ import BrandMark from "@/components/BrandMark";
 import { useI18n } from "@/lib/i18n";
 import { openOnboarding } from "@/lib/onboarding";
 
-export default function AppFooter() {
+export default function AppFooter({ className = "", containerClassName = "max-w-7xl", onNavigate } = {}) {
   const { t } = useI18n();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+    const modalScroll = document.querySelector('[role="dialog"] .overflow-y-auto');
+    if (modalScroll) {
+      modalScroll.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto shrink-0 border-t border-border/60 bg-card/50 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[12px] sm:px-6 sm:py-3">
+    <footer className={`mt-auto shrink-0 border-t border-border/60 bg-card/50 backdrop-blur-md ${className}`}>
+      <div className={`mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[12px] sm:px-6 sm:py-3 ${containerClassName}`}>
         {/* Brand & Status */}
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-muted-foreground">
           <Link
             to="/"
+            onClick={onNavigate}
             className="inline-flex items-center gap-2 font-medium text-foreground transition-opacity hover:opacity-80"
           >
             <BrandMark size={20} />
@@ -46,6 +51,7 @@ export default function AppFooter() {
         <div className="flex items-center gap-1.5 sm:gap-2">
           <Link
             to="/guide"
+            onClick={onNavigate}
             className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:border-border/60 hover:bg-surface hover:text-foreground"
           >
             <BookOpen className="h-3.5 w-3.5" />
