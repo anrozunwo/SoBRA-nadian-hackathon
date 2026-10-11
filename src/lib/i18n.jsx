@@ -563,6 +563,7 @@ const DICT = {
     "onboarding.sayTheWord": "Say the word",
     "onboarding.passcodeHint": "Enter the site passcode to finish and start exploring.",
     "onboarding.passcodeWrong": "Wrong passcode. Try again.",
+    "onboarding.passcodeRequired": "Enter the passcode first to continue.",
     "onboarding.enter": "Enter site",
 
     "simple.eyebrow": "Explain it like I'm a grandma",
@@ -1193,6 +1194,7 @@ const DICT = {
     "onboarding.sayTheWord": "说出那个口令",
     "onboarding.passcodeHint": "输入站点口令即可完成并开始浏览。",
     "onboarding.passcodeWrong": "口令错误，请重试。",
+    "onboarding.passcodeRequired": "请先输入口令以继续。",
     "onboarding.enter": "进入站点",
 
     "simple.eyebrow": "讲给奶奶听",

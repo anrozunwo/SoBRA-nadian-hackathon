@@ -28,6 +28,12 @@ export default function OnboardingFlow() {
   const [exampleId, setExampleId] = useState("");
   const [passcode, setPasscode] = useState("");
   const [passcodeErr, setPasscodeErr] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
+
+  // Derived — placed here so the Escape keydown closure captures current values.
+  const isLastStep = index === STEPS.length - 1;
+  // Navigation away from the last step is only allowed once the passcode has been verified.
+  const lastStepLocked = isLastStep && !unlocked;
 
   useEffect(() => {
     if (isOnboardingPending(user)) setVisible(true);
@@ -41,7 +47,7 @@ export default function OnboardingFlow() {
   useEffect(() => {
     if (!visible) return undefined;
     const onKey = (event) => {
-      if (event.key === "Escape") setVisible(false);
+      if (event.key === "Escape" && !isLastStep) setVisible(false);
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
@@ -49,7 +55,7 @@ export default function OnboardingFlow() {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-  }, [visible]);
+  }, [visible, isLastStep]);
 
   const close = (destination) => {
     setVisible(false);
@@ -64,6 +70,7 @@ export default function OnboardingFlow() {
       setPasscodeErr(t("onboarding.passcodeWrong"));
       return;
     }
+    setUnlocked(true);
     const example = EXAMPLE_QUESTIONS.find((item) => item.id === exampleId);
     const base = defaultConfigFor(areaId);
     writeDraft(
@@ -77,7 +84,7 @@ export default function OnboardingFlow() {
   if (!visible) return null;
 
   const step = STEPS[index];
-  const isLast = index === STEPS.length - 1;
+  const isLast = isLastStep;
 
   return (
     <div
@@ -96,10 +103,11 @@ export default function OnboardingFlow() {
           </span>
           <button
             type="button"
-            onClick={() => close()}
+            onClick={() => !lastStepLocked && close()}
             aria-label={t("onboarding.close")}
-            title={t("onboarding.close")}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+            title={lastStepLocked ? t("onboarding.passcodeRequired") : t("onboarding.close")}
+            disabled={lastStepLocked}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
           >
             <X className="h-4 w-4" />
           </button>
@@ -183,6 +191,7 @@ export default function OnboardingFlow() {
                 type="button"
                 onClick={() => {
                   setPasscodeErr("");
+                  setUnlocked(false);
                   setIndex((current) => current - 1);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-[13px] font-medium transition-colors hover:border-primary/30"
@@ -197,13 +206,15 @@ export default function OnboardingFlow() {
               </button>
             )}
             {isLast ? (
-              <Link
-                to="/guide"
-                onClick={() => close()}
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-[13px] font-medium transition-colors hover:border-primary/30"
+              <button
+                type="button"
+                disabled={lastStepLocked}
+                onClick={() => { navigate("/guide"); close(); }}
+                title={lastStepLocked ? t("onboarding.passcodeRequired") : undefined}
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-[13px] font-medium transition-colors hover:border-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {t("onboarding.guide")}
-              </Link>
+              </button>
             ) : (
               <button
                 type="button"
