@@ -78,7 +78,7 @@ export default function OnboardingFlow() {
         ? { ...base, question: example.question, subtopic: example.subtopic, metrics: example.metrics }
         : base
     );
-    close("/configure");
+    close("/");
   };
 
   if (!visible) return null;
@@ -178,9 +178,8 @@ export default function OnboardingFlow() {
             {STEPS.map((item, dotIndex) => (
               <span
                 key={item}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  dotIndex === index ? "w-6 bg-primary" : "w-1.5 bg-border"
-                }`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${dotIndex === index ? "w-6 bg-primary" : "w-1.5 bg-border"
+                  }`}
               />
             ))}
           </div>
